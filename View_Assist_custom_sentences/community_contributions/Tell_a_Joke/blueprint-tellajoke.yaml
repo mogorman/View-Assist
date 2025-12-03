@@ -1,0 +1,45 @@
+# View Assist - View Assist to tell jokes
+blueprint:
+  name: View Assist - Tell a Joke
+  description: Get a random joke
+  domain: automation
+  input:
+    safe:
+      name: Safe
+      description: Should the joke be safe or not
+      default: True
+    command:
+      name: Command
+      description: The phrase you want to use to trigger the joke
+      default: "(Tell [me] a joke}| make me laugh)"
+    dashboard_info:
+      name: Dashboard Info Only
+      description: The View Assist dashboard view to use for info only
+      default: "/view-assist/info"
+trigger:
+  - platform: conversation
+    command:
+      - !input command
+condition: []
+action:
+  - variables:
+      target_satellite_device: "{{ view_assist_entity(trigger.device_id) }}"
+      target_mediaplayer_device: "{{ state_attr(target_satellite_device, 'mediaplayer_device')}}"
+      target_satellite_device_type: "{{ state_attr(target_satellite_device, 'type')}}"
+      language: !input language
+      translations:
+        en:
+          responses:
+            view_title: "Jokes"
+            search_error: "Sorry, I am not funny"
+  - action: pyscript.viewassist_tell_a_joke
+    response_variable: joke
+    data:
+      safe: "{{ safe }}"
+  - action: view_assist.set_state
+    target:
+      entity_id: "{{ target_satellite_device }}"
+    data:
+      title: "{{ joke }}"
+      message_font_size: 3vw
+mode: single
